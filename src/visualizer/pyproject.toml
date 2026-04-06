@@ -1,6 +1,6 @@
 [project]
 name = "MathVisualizer"
 version = "0.1.0"
-description = "Mon premier package Python"
+description = "MathVisualizer is a library to visualize mathematical expressions in Python."
 authors = [{name="Zkevitz"}]
 dependencies = []
