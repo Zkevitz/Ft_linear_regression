@@ -1,0 +1,6 @@
+[project]
+name = "MathVisualizer"
+version = "0.1.0"
+description = "Mon premier package Python"
+authors = [{name="Zkevitz"}]
+dependencies = []

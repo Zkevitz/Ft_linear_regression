@@ -1,0 +1,6 @@
+pyproject.toml
+visualizer.py
+MathVisualizer.egg-info/PKG-INFO
+MathVisualizer.egg-info/SOURCES.txt
+MathVisualizer.egg-info/dependency_links.txt
+MathVisualizer.egg-info/top_level.txt
