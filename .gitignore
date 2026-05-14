@@ -1,1 +1,15 @@
+
+#env
 mon_env/
+
+
+#Cache python 
+__pycache__/
+
+#Build
+*.egg-info
+
+
+introduction to the basic concepts behind machine learning.
+A program that predicts the price of a car by
+using a linear function trained with a gradient descent algorithm.
