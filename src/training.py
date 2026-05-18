@@ -5,28 +5,25 @@ import numpy as np
 
 LEARNING_RATE : Final = 0.01
 ITERATIONS : Final = 15
-data_dict : dict = {}
-standardised_dict : dict = {}
-data_size : int = 0
+data : dict = {}
 
 def dataStandarization(data_dict: dict) -> dict:
     """
     Standardise les kilomètres (valeurs)
-    data_dict : {prix: km}
+    data_dict : {km: prix}
     mu : moyenne des kilomètres
-    sigma : variance des kilomètres
+    sigma : variance des kilomètres (ecart-type)
     retourne un nouveau dictionnaire : {prix: km_normalisé}
     """
-    km_values = [float(km) for km in data_dict.keys()]
-    mu = np.mean(km_values)
-    sigma = np.std(km_values)
-
+    global data
+    km_values = data["npArrayKm"]
+    data["mu"] = mu =  np.mean(km_values)
+    data["sigma"] = sigma = np.std(km_values)
 
     standardised_dict = {}
     for km in data_dict.keys():
         standardised_km = (float(km) - mu) / sigma
         standardised_dict[standardised_km] = data_dict[km]
-
     return standardised_dict
 
 def reverseStandarization(theta0 : float, theta1 : float, data_dict : dict) -> dict:
@@ -34,9 +31,8 @@ def reverseStandarization(theta0 : float, theta1 : float, data_dict : dict) -> d
     Reverse standardisation
     recalcule les thetas standardisés en non standardisés
     """
-    km_values = [float(km) for km in data_dict.keys()]
-    mu = np.mean(km_values)
-    sigma = np.std(km_values)
+    mu = data["mu"]
+    sigma = data["sigma"]
 
     real_theta0 = theta0 - (theta1 * mu / sigma)
     real_theta1 = theta1 / sigma
@@ -47,7 +43,8 @@ def calculateTheta(data_standarized : dict) :
     theta1 : float = 0.0
     sum_error = 0
     sum_error_kilometer = 0
-
+    data_size = len(data["data"])
+    
     for _ in range(ITERATIONS) :
 
         for key in data_standarized :
@@ -90,25 +87,23 @@ def loadData(data_file : str = "data.csv") :
 def initTraining() :
     theta0 = 0.0
     theta1 = 0.0
-    data_dict = loadData()
     global data_size
-    data_size = len(data_dict)
-    print(f"Dataset chargé : {data_size} entrées")
+    data["data"] = loadData()
+    data["size"] = len(data["data"])
 
-    standardised_dict = dataStandarization(data_dict)
-    print(standardised_dict)
-    # for i in range(5) :
-    #     calculateTheta(data_dict, thetaDict)
-    theta0, theta1 = calculateTheta(standardised_dict)
-    theta0, theta1 = reverseStandarization(theta0, theta1, data_dict)
-    print("our theta", theta0, theta1)
+    data["npArrayKm"] = np.array([float(k) for k in data["data"].keys()])
+    data["npArrayPrice"] = np.array([float(v) for v in data["data"].values()])
+    data["dataStandarized"] = dataStandarization(data["data"])
+
+    theta0, theta1 = calculateTheta(data["dataStandarized"])
+    theta0, theta1 = reverseStandarization(theta0, theta1, data["data"])
+
     with open("theta.json", "w") as f :
         json.dump({"theta0": theta0, "theta1": theta1}, f)
-    x = np.array([float(k) for k in data_dict.keys()])
-    y = np.array([float(v) for v in data_dict.values()])
-    m, b = np.polyfit(x, y, 1)
+
+    m, b = np.polyfit(data["npArrayKm"], data["npArrayPrice"], 1)
     print("polyfit : ", m, b)
-    visualizer.plot(x, y, b, m, visualizer.GraphType.POINT)
+    visualizer.plot(data["npArrayKm"], data["npArrayPrice"], theta0, theta1, visualizer.GraphType.POINT)
 
 if __name__ == "__main__":
     initTraining()
